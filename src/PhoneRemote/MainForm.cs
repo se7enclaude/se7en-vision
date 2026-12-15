@@ -296,6 +296,7 @@ public sealed class MainForm : Form
             pinPersonal = _session.PinIsPersonal,
             tunnel = _tunnel.State.ToString().ToLowerInvariant(),
             tunnelError = _tunnel.Error,
+            tunnelReused = _tunnel.Reused,
             pendingHost = _tunnel.PendingUrl is { } pu ? new Uri(pu).Host : null,
             publishingSeconds = _tunnel.PublishingSince is { } ps ? (int)(DateTime.Now - ps).TotalSeconds : 0,
             phone = _session.PhoneConnected,
@@ -307,7 +308,7 @@ public sealed class MainForm : Form
             {
                 encoder = _host.Settings.Encoder, codec = _host.Settings.Codec, fpsCap = _host.Settings.FpsCap, powerSaver = _host.Settings.PowerSaver,
                 rtc = _host.Settings.Rtc, rtcAllInterfaces = _host.Settings.RtcAllInterfaces, allowHevcRtc = _host.Settings.AllowHevcRtc,
-                overlayVisible = _host.Settings.OverlayVisible, probeAll = _host.Settings.ProbeAll,
+                overlayVisible = _host.Settings.OverlayVisible, probeAll = _host.Settings.ProbeAll, keepTunnel = _host.Settings.KeepTunnel,
             },
             encoders = _host.Probe.Results.Select(r => new { r.Id, label = Media.EncoderCatalog.Find(r.Id)?.Label ?? r.Id, r.Ok, fps = Math.Round(r.Fps), r.Error, r.Codec }),
             probing = !_host.Probe.Done,

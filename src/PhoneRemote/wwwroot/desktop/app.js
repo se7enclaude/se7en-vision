@@ -303,7 +303,9 @@
     } else {
       $('statusIcon').className = 'ca-icon icon-smartphone';
       $('statusTitle').textContent = 'En attente du téléphone';
-      $('statusDesc').textContent = 'Scanne le QR code : la connexion est automatique.';
+      $('statusDesc').textContent = s.tunnelReused
+        ? 'Lien gardé depuis la dernière ouverture : prêt tout de suite. Scanne le QR code.'
+        : 'Scanne le QR code : la connexion est automatique.';
       badge.className = 'ca-badge ca-badge--accent';
       $('badgeText').textContent = 'Prêt';
     }

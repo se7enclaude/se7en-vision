@@ -25,6 +25,10 @@ public sealed class AppSettings
     public bool Clipboard { get; set; }
     public bool OverlayVisible { get; set; } = true;
     public bool ProbeAll { get; set; }
+    /// <summary>Keep the tunnel a few hours after closing, so the next launch has its link at once.</summary>
+    public bool KeepTunnel { get; set; } = true;
+    /// <summary>Local port of the server, reused so a kept tunnel still points at it (0 = not chosen yet).</summary>
+    public int ServerPort { get; set; }
     public long MaxFileBytes { get; set; } = 4L * 1024 * 1024 * 1024;
     /// <summary>PCs this one connected to (« Se connecter à un PC »), most recent first.</summary>
     public List<RecentLink> Recent { get; set; } = new();
@@ -76,6 +80,7 @@ public sealed class AppSettings
         if (Quality is not ("fast" or "balanced" or "sharp")) Quality = "balanced";
         if (string.IsNullOrWhiteSpace(Encoder) || Encoder.Length > 32 || Encoder.Any(c => !(char.IsLetterOrDigit(c) || c == '_'))) Encoder = "auto";
         FpsCap = Math.Clamp(FpsCap, 24, 240);
+        if (ServerPort is < 1024 or > 65535) ServerPort = 0;
         if (Codec is not ("avc1" or "hvc1" or "av01")) Codec = "avc1";
         MaxFileBytes = Math.Clamp(MaxFileBytes, 1024 * 1024, 64L * 1024 * 1024 * 1024);
         Recent ??= new();
@@ -102,6 +107,7 @@ public sealed class AppSettings
             case "clipboard": Clipboard = value.ValueKind == JsonValueKind.True; break;
             case "overlayVisible": OverlayVisible = value.ValueKind == JsonValueKind.True; break;
             case "probeAll": ProbeAll = value.ValueKind == JsonValueKind.True; break;
+            case "keepTunnel": KeepTunnel = value.ValueKind == JsonValueKind.True; break;
             default: return "Réglage inconnu.";
         }
         Sanitised();

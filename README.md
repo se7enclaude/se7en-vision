@@ -18,6 +18,8 @@ L'image passe en **direct entre les deux appareils (WebRTC)** quand les box le p
 
 Cloudflare met parfois plusieurs minutes à rendre une nouvelle adresse joignable. se7en Vision vérifie donc le lien depuis Internet avant d'afficher le QR code (« Cloudflare publie ton lien… »), puis le revérifie chaque minute : s'il cesse de répondre, un nouveau lien est créé tout seul.
 
+Pour ne pas attendre à chaque ouverture, le tunnel est **gardé 4 h après la fermeture** (Réglages › Connexion, activé par défaut) : à la réouverture, l'adresse est la même et le QR code s'affiche en une seconde. Pendant ce temps rien ne répond derrière le lien, puisque se7en Vision est fermé ; la partie secrète du lien (après /s/) change quand même à chaque ouverture.
+
 ## Installation
 
 Installe-le depuis **Seventh OS**, ou télécharge `se7en-Vision.exe` dans les [releases](../../releases/latest). Il n'y a rien d'autre à installer : cloudflared et FFmpeg sont inclus dans l'exe.

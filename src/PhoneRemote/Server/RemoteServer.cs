@@ -48,10 +48,22 @@ public sealed class RemoteServer : IAsyncDisposable
     /// <summary>Releases every key and button the viewer may still hold (crash, viewer gone).</summary>
     public void ReleaseInput() => _host.ReleaseInput();
 
-    public async Task StartAsync()
+    /// <param name="preferredPort">Port to listen on (0 = any). Taken by someone else → any free port.</param>
+    public async Task StartAsync(int preferredPort = 0)
+    {
+        if (preferredPort > 0)
+        {
+            try { await StartOnAsync(preferredPort); return; }
+            catch (IOException) { Log.Write($"Port {preferredPort} occupé : autre port"); }
+            catch (Microsoft.AspNetCore.Connections.AddressInUseException) { Log.Write($"Port {preferredPort} occupé : autre port"); }
+        }
+        await StartOnAsync(0);
+    }
+
+    private async Task StartOnAsync(int port)
     {
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory });
-        builder.WebHost.UseKestrel(o => o.Listen(IPAddress.Loopback, 0));
+        builder.WebHost.UseKestrel(o => o.Listen(IPAddress.Loopback, port));
         builder.Logging.ClearProviders();
         var app = builder.Build();
 

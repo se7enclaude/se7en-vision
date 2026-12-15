@@ -15,6 +15,7 @@ internal static class Program
         // Seventh Hub runs this before deleting the app: remove the WebView2 profile and cloudflared copy.
         if (args.Contains("--uninstall-cleanup"))
         {
+            Tunnel.CloudflareTunnel.StopKept(); // a kept tunnel runs from the data folder
             try { Directory.Delete(AppInfo.DataDir, recursive: true); } catch { }
             return;
         }
@@ -69,7 +70,13 @@ internal static class Program
         var server = new RemoteServer(session, host);
         try
         {
-            server.StartAsync().GetAwaiter().GetResult();
+            // Same local port as last time: a tunnel kept from the previous launch points at it.
+            server.StartAsync(settings.ServerPort).GetAwaiter().GetResult();
+            if (server.Port != settings.ServerPort)
+            {
+                settings.ServerPort = server.Port;
+                try { settings.Save(); } catch (Exception ex) { Log.Error("réglages", ex); }
+            }
         }
         catch (Exception ex)
         {
@@ -78,7 +85,7 @@ internal static class Program
             return;
         }
 
-        using var tunnel = new CloudflareTunnel(server.Port);
+        using var tunnel = new CloudflareTunnel(server.Port, () => settings.KeepTunnel);
         Task.Run(tunnel.Start); // the first start may unpack cloudflared.exe (~50 MB)
         Task.Run(() => encoders.Start(settings.ProbeAll)); // unpacks ffmpeg.exe and tests the encoders (cached afterwards)
 
