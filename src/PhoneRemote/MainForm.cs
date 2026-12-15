@@ -70,7 +70,16 @@ public sealed class MainForm : Form
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
-    protected override void OnHandleCreated(EventArgs e)
+    /// <summary>Another launch of the app asked for this window: restore it and put it in front.</summary>
+    public new void BringToFront()
+    {
+        if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+        Show();
+        Activate();
+        TopMost = true; TopMost = false; // Windows won't always let a background app take the focus
+    }
+
+        protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
         int on = 1; // DWMWA_USE_IMMERSIVE_DARK_MODE: dark title bar to match the interface

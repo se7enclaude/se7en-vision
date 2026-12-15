@@ -52,6 +52,16 @@ internal static class Program
             return;
         }
 
+        // One host per Windows session: a second launch brings the open window to the front and quits.
+        // (Two hosts would each ask Cloudflare for a link and fight over the kept tunnel.)
+        using var single = new Mutex(true, @"Local\se7en Vision host", out bool first);
+        using var showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\se7en Vision show");
+        if (!first)
+        {
+            showSignal.Set();
+            return;
+        }
+
         ApplicationConfiguration.Initialize();
 
         // Unexpected error: let go of every key/button the viewer held, log it, tell the user.
@@ -89,7 +99,17 @@ internal static class Program
         Task.Run(tunnel.Start); // the first start may unpack cloudflared.exe (~50 MB)
         Task.Run(() => encoders.Start(settings.ProbeAll)); // unpacks ffmpeg.exe and tests the encoders (cached afterwards)
 
-        Application.Run(new MainForm(session, server, tunnel, host));
+        var form = new MainForm(session, server, tunnel, host);
+        var watcher = new Thread(() =>
+        {
+            while (showSignal.WaitOne())
+            {
+                if (form.IsDisposed) return;
+                try { form.BeginInvoke(form.BringToFront); } catch { return; }
+            }
+        }) { IsBackground = true, Name = "show signal" };
+        watcher.Start();
+        Application.Run(form);
 
         tunnel.Dispose();
         server.DisposeAsync().AsTask().GetAwaiter().GetResult();
