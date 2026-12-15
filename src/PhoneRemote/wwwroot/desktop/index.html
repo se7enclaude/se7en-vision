@@ -7,28 +7,31 @@
 <link rel="stylesheet" href="/ds/styles.css">
 <link rel="stylesheet" href="/desktop/app.css">
 </head>
-<body class="ca-backdrop">
-  <header class="topbar ca-glass">
-    <span class="wordmark">se7en Vision</span>
-    <span id="badge" class="ca-badge ca-badge--well"><span class="ca-badge__dot"></span><span id="badgeText">Démarrage</span></span>
-    <nav class="ca-tabs ca-tabs--sm tabs" role="tablist">
-      <button class="ca-tab is-active" data-tab="host" role="tab"><i class="ca-icon icon-monitor"></i>Mon PC</button>
-      <button class="ca-tab" data-tab="connect" role="tab"><i class="ca-icon icon-cable"></i>Se connecter à un PC</button>
-      <button class="ca-tab" data-tab="settings" role="tab"><i class="ca-icon icon-settings-2"></i>Réglages</button>
+<body class="console">
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="boot" id="boot" aria-hidden="true"><span class="boot-mark">se7en<b>VISION</b></span></div>
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-7">7</span><span class="brand-text">se7en<b>VISION</b></span></div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab is-active" data-tab="host" role="tab"><span class="tab-ico"><i class="ca-icon icon-monitor"></i></span><span class="tab-label">Mon PC</span></button>
+      <button class="tab" data-tab="connect" role="tab"><span class="tab-ico"><i class="ca-icon icon-cable"></i></span><span class="tab-label">Se connecter</span></button>
+      <button class="tab" data-tab="settings" role="tab"><span class="tab-ico"><i class="ca-icon icon-settings-2"></i></span><span class="tab-label">Réglages</span></button>
     </nav>
-    <span class="spacer"></span>
-    <div class="ca-seg" role="group" aria-label="Thème">
-      <button class="ca-seg__item" data-theme-btn="light"><i class="ca-icon icon-sun"></i>Clair</button>
-      <button class="ca-seg__item" data-theme-btn="dark"><i class="ca-icon icon-moon"></i>Sombre</button>
+    <div class="top-right">
+      <span id="badge" class="ca-badge ca-badge--well"><span class="ca-badge__dot"></span><span id="badgeText">Démarrage</span></span>
+      <span class="clock mono" id="clock">--:--</span>
     </div>
   </header>
 
-  <main class="panel ca-glass" id="tabHost">
-    <section class="qr-card ca-irid">
+  <main class="panel" id="tabHost">
+    <section class="qr-card">
+      <span class="card-tag caps" id="qrTag">Scanne avec ton iPhone</span>
       <div class="qr-box" id="qrBox">
         <div class="qr-wait" id="qrWait">
           <span class="spinner"></span>
-          <span>Création du lien sécurisé</span>
+          <span id="qrWaitText">Création du lien sécurisé</span>
+          <span class="qr-wait-sub mono" id="qrWaitSub"></span>
         </div>
         <div class="qr-error" id="qrError" hidden>
           <i class="ca-icon icon-cloud-off"></i>
@@ -94,7 +97,7 @@
     </section>
   </main>
 
-  <main class="panel panel--connect ca-glass" id="tabConnect" hidden>
+  <main class="panel panel--connect" id="tabConnect" hidden>
     <section class="connect-main">
       <div>
         <h1>Se connecter à un PC</h1>
@@ -124,7 +127,7 @@
     </aside>
   </main>
 
-  <main class="panel panel--settings ca-glass" id="tabSettings" hidden>
+  <main class="panel panel--settings" id="tabSettings" hidden>
     <section class="settings-col">
       <div class="ca-tile set-tile">
         <span class="caps">Vidéo</span>
@@ -158,7 +161,13 @@
     </section>
   </main>
 
-  <footer class="foot">Ferme se7en Vision pour tout couper : le lien cesse aussitôt de fonctionner.</footer>
+  <footer class="foot">
+    <span class="keys"><kbd>Ctrl</kbd><kbd>Tab</kbd> Changer de section</span>
+    <span class="keys"><kbd>Ctrl</kbd><kbd>C</kbd> Copier le lien</span>
+    <span class="keys"><kbd>Entrée</kbd> Valider</span>
+    <span class="spacer"></span>
+    <span class="foot-note">Ferme se7en Vision pour tout couper : le lien cesse aussitôt de fonctionner.</span>
+  </footer>
 
   <div class="toast-host" id="toastHost"></div>
 <script src="/desktop/app.js"></script>

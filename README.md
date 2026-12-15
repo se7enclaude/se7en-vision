@@ -16,6 +16,8 @@ Contrôle un PC Windows à distance, depuis ton iPhone ou depuis un autre PC, de
 
 L'image passe en **direct entre les deux appareils (WebRTC)** quand les box le permettent, avec un ping de quelques millisecondes. Sinon, elle passe par un tunnel [Cloudflare](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/) gratuit (`*.trycloudflare.com`, sans compte), en Wi-Fi comme en 4G/5G. Le passage de l'un à l'autre est automatique.
 
+Cloudflare met parfois plusieurs minutes à rendre une nouvelle adresse joignable. se7en Vision vérifie donc le lien depuis Internet avant d'afficher le QR code (« Cloudflare publie ton lien… »), puis le revérifie chaque minute : s'il cesse de répondre, un nouveau lien est créé tout seul.
+
 ## Installation
 
 Installe-le depuis **Seventh OS**, ou télécharge `se7en-Vision.exe` dans les [releases](../../releases/latest). Il n'y a rien d'autre à installer : cloudflared et FFmpeg sont inclus dans l'exe.

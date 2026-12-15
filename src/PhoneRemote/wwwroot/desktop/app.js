@@ -3,20 +3,14 @@
   const host = window.chrome && window.chrome.webview;
   const send = (type, extra) => host && host.postMessage(Object.assign({ type }, extra || {}));
 
-  // Theme: remembered choice, else the system setting.
-  function readTheme() {
-    try { return localStorage.getItem('vision-theme'); } catch { return null; }
-  }
-  function applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
-    document.querySelectorAll('[data-theme-btn]').forEach((b) =>
-      b.classList.toggle('is-active', b.dataset.themeBtn === theme));
-  }
-  applyTheme(readTheme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-  document.querySelectorAll('[data-theme-btn]').forEach((b) => b.addEventListener('click', () => {
-    applyTheme(b.dataset.themeBtn);
-    try { localStorage.setItem('vision-theme', b.dataset.themeBtn); } catch {}
-  }));
+  // Interface « console » : toujours sombre.
+  document.documentElement.dataset.theme = 'dark';
+  setTimeout(() => $('boot') && $('boot').remove(), 1400);
+
+  // Horloge, comme sur l'écran d'accueil d'une console
+  const tickClock = () => { $('clock').textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+  tickClock();
+  setInterval(tickClock, 10_000);
 
   function toast(text, icon = 'check') {
     const el = document.createElement('div');
@@ -28,7 +22,8 @@
     setTimeout(() => el.remove(), 2200);
   }
 
-  $('copyBtn').addEventListener('click', () => { send('copy'); toast('Lien copié'); });
+  const copyLink = () => { if ($('copyBtn').disabled) return; send('copy'); toast('Lien copié'); };
+  $('copyBtn').addEventListener('click', copyLink);
   $('newLinkBtn').addEventListener('click', () => { send('newLink'); toast('Nouveau lien et nouveau code', 'refresh-cw'); });
   $('disconnectBtn').addEventListener('click', () => { send('disconnect'); toast('Téléphone déconnecté', 'unplug'); });
   $('retryBtn').addEventListener('click', () => send('retryTunnel'));
@@ -43,6 +38,24 @@
     if (name === 'connect') setTimeout(() => $('connectUrl').focus(), 50);
   }
   document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  const TABS = ['host', 'connect', 'settings'];
+  const currentTab = () => (document.querySelector('[data-tab].is-active') || {}).dataset?.tab || 'host';
+  function stepTab(dir) {
+    const next = TABS[(TABS.indexOf(currentTab()) + dir + TABS.length) % TABS.length];
+    showTab(next);
+    document.querySelector(`[data-tab="${next}"]`).focus({ preventScroll: true });
+  }
+  // Raccourcis : Ctrl+Tab / Ctrl+Maj+Tab (comme L1/R1), flèches sur les onglets, Ctrl+C pour copier le lien.
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'Tab') { e.preventDefault(); stepTab(e.shiftKey ? -1 : 1); return; }
+    if (e.target.closest && e.target.closest('.tabs') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      e.preventDefault(); stepTab(e.key === 'ArrowRight' ? 1 : -1); return;
+    }
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+    if (e.ctrlKey && !e.shiftKey && (e.key === 'c' || e.key === 'C') && !typing && !String(getSelection())) {
+      if (currentTab() === 'host') { e.preventDefault(); copyLink(); }
+    }
+  });
   try { const t = localStorage.getItem('vision-tab'); if (t === 'connect' || t === 'settings') showTab(t); } catch {}
 
   // ---------- Réglages ----------
@@ -154,10 +167,10 @@
       li.className = 'recent-item';
       const when = new Date(r.at);
       const date = isNaN(when) ? '' : when.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + when.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-      li.innerHTML = `<span class="well${r.open ? ' on' : ''}"><i class="ca-icon icon-monitor"></i></span>
-        <div class="recent-text"><span class="recent-name"></span><span class="recent-sub"></span></div>
-        <button class="ca-btn ca-btn--primary ca-btn--sm" data-go><i class="ca-icon icon-cable"></i>${r.open ? 'Afficher' : 'Se connecter'}</button>
-        <button class="ca-ibtn ca-ibtn--glass" data-forget title="Oublier ce lien"><i class="ca-icon icon-x"></i></button>`;
+      li.innerHTML = `<div class="recent-top"><span class="well${r.open ? ' on' : ''}"><i class="ca-icon icon-monitor"></i></span>
+        <div class="recent-text"><span class="recent-name"></span><span class="recent-sub"></span></div></div>
+        <div class="recent-actions"><button class="ca-btn ca-btn--primary ca-btn--sm" data-go><i class="ca-icon icon-cable"></i>${r.open ? 'Afficher' : 'Se connecter'}</button>
+        <button class="ca-ibtn ca-ibtn--glass" data-forget title="Oublier ce lien"><i class="ca-icon icon-x"></i></button></div>`;
       li.querySelector('.recent-name').textContent = r.name || r.host;
       li.querySelector('.recent-sub').textContent = (r.name ? r.host + ' · ' : '') + (r.open ? 'connecté' : date);
       li.querySelector('[data-go]').addEventListener('click', () => send('connect', { url: r.url }));
@@ -209,15 +222,27 @@
 
   function render(s) {
     // QR / link area
-    $('qrWait').hidden = s.tunnel !== 'starting';
+    const waiting = s.tunnel === 'starting' || s.tunnel === 'publishing';
+    $('qrWait').hidden = !waiting;
     $('qrError').hidden = s.tunnel !== 'error';
     $('qr').hidden = s.tunnel !== 'ready' || !s.qr;
+    $('qrBox').classList.toggle('is-dim', $('qr').hidden);
     if (s.tunnel === 'error') $('qrErrorText').textContent = s.tunnelError || 'Impossible de créer le lien.';
+    if (s.tunnel === 'publishing') {
+      const t = s.publishingSeconds || 0;
+      $('qrWaitText').textContent = 'Cloudflare publie ton lien…';
+      $('qrWaitSub').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} · le QR code apparaît dès qu’il marche`;
+    } else {
+      $('qrWaitText').textContent = 'Création du lien sécurisé';
+      $('qrWaitSub').textContent = '';
+    }
     if (s.qr && $('qr').dataset.for !== s.qrFor) {
       $('qr').innerHTML = s.qr;
       $('qr').dataset.for = s.qrFor;
     }
-    $('link').textContent = s.link || (s.tunnel === 'error' ? 'Lien indisponible' : 'Création du lien…');
+    $('link').textContent = s.link || (s.tunnel === 'error' ? 'Lien indisponible'
+      : s.tunnel === 'publishing' && s.pendingHost ? `Bientôt actif : ${s.pendingHost}` : 'Création du lien…');
+    $('link').classList.toggle('is-live', !!s.link);
     $('link').title = s.link || '';
     $('copyBtn').disabled = !s.link;
 
@@ -261,7 +286,15 @@
       $('statusDesc').textContent = 'Vérifie ta connexion Internet puis réessaie.';
       badge.className = 'ca-badge ca-badge--danger';
       $('badgeText').textContent = 'Hors ligne';
+    } else if (s.tunnel === 'publishing') {
+      well.classList.add('wait');
+      $('statusIcon').className = 'ca-icon icon-loader';
+      $('statusTitle').textContent = 'Lien bientôt prêt';
+      $('statusDesc').textContent = 'Cloudflare met parfois quelques minutes à publier l’adresse. On vérifie qu’elle marche avant de l’afficher.';
+      badge.className = 'ca-badge ca-badge--well';
+      $('badgeText').textContent = 'Publication';
     } else if (s.tunnel === 'starting') {
+      well.classList.add('wait');
       $('statusIcon').className = 'ca-icon icon-loader';
       $('statusTitle').textContent = 'Préparation du lien';
       $('statusDesc').textContent = 'Quelques secondes, le temps de joindre Cloudflare.';

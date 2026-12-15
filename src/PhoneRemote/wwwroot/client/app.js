@@ -27,7 +27,7 @@ document.body.classList.toggle('phone', !isDesktop);
 
 // ---------- Theme & viewport ----------
 const dark = matchMedia('(prefers-color-scheme: dark)');
-const applyTheme = () => { document.documentElement.dataset.theme = dark.matches ? 'dark' : 'light'; };
+const applyTheme = () => { document.documentElement.dataset.theme = 'dark'; }; // interface « console » : toujours sombre
 applyTheme();
 dark.addEventListener?.('change', applyTheme);
 const app = $('app');

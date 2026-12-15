@@ -1,0 +1,70 @@
+/* se7en Vision — habillage « console » de la page de contrôle (iPhone et viewer PC).
+   Chargé après app.css : ne change que les couleurs, les cartes et les focus, jamais la mise en page. */
+:root, [data-theme] {
+  --c-bg: #05060d;
+  --c-blue: #2f6bff;
+  --c-blue-2: #5b8cff;
+  --c-cyan: #38d6ff;
+  --c-violet: #8a6cff;
+  --c-stroke: rgba(140, 170, 255, .16);
+  --c-stroke-hi: rgba(160, 190, 255, .34);
+  --text-primary: #F3F5FF;
+  --text-secondary: rgba(225, 232, 255, .66);
+  --text-tertiary: rgba(210, 220, 255, .42);
+  --glass-fill: rgba(18, 22, 40, .62);
+  --glass-fill-strong: rgba(255, 255, 255, .09);
+  --glass-tile: rgba(255, 255, 255, .05);
+  --glass-stroke: var(--c-stroke);
+  --glass-stroke-inner: rgba(140, 170, 255, .10);
+  --well: rgba(255, 255, 255, .07);
+  --well-strong: rgba(255, 255, 255, .13);
+  --accent: var(--c-blue-2);
+  --accent-soft: rgba(47, 107, 255, .2);
+  --switch-on: var(--c-blue);
+  --focus-ring: 0 0 0 2px #fff, 0 0 0 6px rgba(91, 140, 255, .45);
+  --backdrop:
+    radial-gradient(90% 55% at 50% -10%, rgba(47, 107, 255, .4), transparent 60%),
+    radial-gradient(60% 50% at 100% 100%, rgba(138, 108, 255, .18), transparent 70%),
+    linear-gradient(180deg, #0a0f24 0%, var(--c-bg) 70%);
+}
+body.ca-backdrop { background: var(--backdrop); background-color: var(--c-bg); color: var(--text-primary); }
+
+.ca-glass {
+  background: rgba(16, 20, 38, .72);
+  border-color: var(--c-stroke);
+  box-shadow: 0 24px 50px -28px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+
+/* Carte du code et des messages */
+.card { border-radius: 26px; border: 1px solid rgba(160, 190, 255, .28); box-shadow: 0 30px 70px -30px rgba(47, 107, 255, .6); }
+.wordmark { font-weight: 300; letter-spacing: .01em; }
+.wordmark::after { content: ""; }
+.box {
+  background: rgba(0, 0, 0, .4); color: #fff;
+  border: 1px solid var(--c-stroke-hi); box-shadow: none;
+}
+.box.cur { box-shadow: 0 0 0 2px var(--c-blue-2), 0 0 22px rgba(91, 140, 255, .55); }
+.msg-icon { background: linear-gradient(160deg, #ff8a82, #e5483f); box-shadow: 0 0 26px rgba(255, 90, 80, .4); }
+.msg-icon.violet { background: linear-gradient(160deg, var(--c-blue-2), var(--c-blue)); box-shadow: 0 0 26px rgba(47, 107, 255, .5); }
+.spinner { border-color: rgba(91, 140, 255, .18); border-top-color: var(--c-cyan); box-shadow: 0 0 16px rgba(56, 214, 255, .35); }
+
+/* Boutons */
+.ca-btn { border-radius: 14px; }
+.ca-btn--primary {
+  background: linear-gradient(180deg, var(--c-blue-2), var(--c-blue));
+  box-shadow: 0 10px 26px -10px rgba(47, 107, 255, .85), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.ca-ibtn.is-active, .ca-ibtn--glass.is-active, .ca-ibtn--ghost.is-active {
+  background: linear-gradient(180deg, var(--c-blue-2), var(--c-blue)); color: #fff;
+  box-shadow: 0 0 18px rgba(47, 107, 255, .55);
+}
+.ca-seg__item.is-active { background: linear-gradient(180deg, var(--c-blue-2), var(--c-blue)); color: #fff; box-shadow: 0 0 14px rgba(47, 107, 255, .5); }
+.ca-tab.is-active { background: linear-gradient(180deg, var(--c-blue-2), var(--c-blue)); color: #fff; }
+
+/* Écran du PC : cadre lumineux */
+.stage { background: #000; box-shadow: 0 0 0 1px var(--c-stroke-hi), 0 20px 50px -20px rgba(47, 107, 255, .45); }
+.live { background: #ffbf5a; }
+.live.on { background: #3ee6b5; box-shadow: 0 0 0 4px rgba(62, 230, 181, .18), 0 0 12px rgba(62, 230, 181, .7); }
+.ripple { border-color: var(--c-blue-2); background: rgba(47, 107, 255, .25); }
+.ripple.right { border-color: var(--c-cyan); background: rgba(56, 214, 255, .22); }
+.pin-msg.err { color: #ff8a82; }

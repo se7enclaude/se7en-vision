@@ -77,6 +77,13 @@ public sealed class RemoteServer : IAsyncDisposable
             RequestPath = "/ds",
         });
 
+        // Answered through the tunnel to prove the public address really reaches this PC (see TunnelProbe).
+        app.MapGet(Tunnel.TunnelProbe.PingPath, (HttpContext ctx) =>
+        {
+            ctx.Response.Headers.CacheControl = "no-store";
+            return Results.Text(Tunnel.TunnelProbe.Secret);
+        });
+
         app.MapGet("/s/{token}", (HttpContext ctx, string token) =>
         {
             ctx.Response.Headers.CacheControl = "no-store";

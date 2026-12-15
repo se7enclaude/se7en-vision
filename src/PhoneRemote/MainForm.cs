@@ -37,7 +37,7 @@ public sealed class MainForm : Form
         ClientSize = new Size(980, 660);
         MinimumSize = new Size(760, 580);
         StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(0xED, 0xE7, 0xE1);
+        BackColor = Color.FromArgb(0x05, 0x06, 0x0D); // console interface: dark from the first frame
         _web.DefaultBackgroundColor = BackColor;
         Controls.Add(_web);
 
@@ -47,8 +47,8 @@ public sealed class MainForm : Form
         _host.Probe.Completed += PushStateSoon;
         _host.Changed += PushStateSoon;
 
-        var tick = new System.Windows.Forms.Timer { Interval = 30_000 };
-        tick.Tick += (_, _) => { if (_session.PhoneConnected) PushState(); };
+        var tick = new System.Windows.Forms.Timer { Interval = 5_000 };
+        tick.Tick += (_, _) => { if (_session.PhoneConnected || _tunnel.State == TunnelState.Publishing) PushState(); };
         tick.Start();
 
         // Local testing only (VISION_DEBUG=1): paths listed in send.txt next to debug.txt are sent to the viewer.
@@ -65,6 +65,16 @@ public sealed class MainForm : Form
             };
             dbg.Start();
         }
+    }
+
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        int on = 1; // DWMWA_USE_IMMERSIVE_DARK_MODE: dark title bar to match the interface
+        try { DwmSetWindowAttribute(Handle, 20, ref on, sizeof(int)); } catch { }
     }
 
     protected override async void OnLoad(EventArgs e)
@@ -286,6 +296,8 @@ public sealed class MainForm : Form
             pinPersonal = _session.PinIsPersonal,
             tunnel = _tunnel.State.ToString().ToLowerInvariant(),
             tunnelError = _tunnel.Error,
+            pendingHost = _tunnel.PendingUrl is { } pu ? new Uri(pu).Host : null,
+            publishingSeconds = _tunnel.PublishingSince is { } ps ? (int)(DateTime.Now - ps).TotalSeconds : 0,
             phone = _session.PhoneConnected,
             phoneName = _session.PhoneName,
             connectedMinutes = _session.ConnectedSince is { } since ? (int)(DateTime.Now - since).TotalMinutes : 0,
