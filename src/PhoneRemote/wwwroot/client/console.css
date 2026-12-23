@@ -1,70 +1,116 @@
-/* se7en Vision — habillage « console » de la page de contrôle (iPhone et viewer PC).
-   Chargé après app.css : ne change que les couleurs, les cartes et les focus, jamais la mise en page. */
+/* se7en Vision — DA « console » commune à Seventh OS, pour la page de contrôle (iPhone et viewer PC).
+   Chargé après app.css : couleurs, polices, cartes, touches en relief et focus ; la mise en page ne change pas. */
 :root, [data-theme] {
-  --c-bg: #05060d;
-  --c-blue: #2f6bff;
-  --c-blue-2: #5b8cff;
-  --c-cyan: #38d6ff;
-  --c-violet: #8a6cff;
-  --c-stroke: rgba(140, 170, 255, .16);
-  --c-stroke-hi: rgba(160, 190, 255, .34);
-  --text-primary: #F3F5FF;
-  --text-secondary: rgba(225, 232, 255, .66);
-  --text-tertiary: rgba(210, 220, 255, .42);
-  --glass-fill: rgba(18, 22, 40, .62);
-  --glass-fill-strong: rgba(255, 255, 255, .09);
-  --glass-tile: rgba(255, 255, 255, .05);
-  --glass-stroke: var(--c-stroke);
-  --glass-stroke-inner: rgba(140, 170, 255, .10);
-  --well: rgba(255, 255, 255, .07);
-  --well-strong: rgba(255, 255, 255, .13);
-  --accent: var(--c-blue-2);
-  --accent-soft: rgba(47, 107, 255, .2);
-  --switch-on: var(--c-blue);
-  --focus-ring: 0 0 0 2px #fff, 0 0 0 6px rgba(91, 140, 255, .45);
+  --acc: #2F6BFF; --acc-ink: #FFFFFF;
+  --acc-soft: color-mix(in srgb, var(--acc) 22%, transparent);
+  --acc-glow: color-mix(in srgb, var(--acc) 55%, transparent);
+  --bg: #07080B;
+  --shell: #15171D; --shell-2: #1C1F27; --shell-3: #252934;
+  --line: rgba(255, 255, 255, .07); --line-2: rgba(255, 255, 255, .13);
+  --text: #F3F4F7;
+  --ok: #4BE38F; --warn: #FFC54D; --danger: #FF5F57;
+  --font: 'Manrope', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --display: 'Anton', 'Bebas Neue', Impact, sans-serif;
+  --ease: cubic-bezier(.2, .9, .25, 1);
+  --spring: cubic-bezier(.34, 1.5, .64, 1);
+
+  --font-sans: var(--font);
+  --text-primary: var(--text);
+  --text-secondary: rgba(236, 238, 245, .74);
+  --text-tertiary: rgba(226, 230, 240, .46);
+  --glass-fill: rgba(21, 23, 29, .9);
+  --glass-fill-strong: var(--shell-3);
+  --glass-tile: var(--shell-2);
+  --glass-stroke: var(--line-2);
+  --glass-stroke-inner: var(--line);
+  --well: rgba(255, 255, 255, .05);
+  --well-strong: rgba(255, 255, 255, .1);
+  --accent: var(--acc);
+  --accent-soft: var(--acc-soft);
+  --switch-on: var(--acc);
+  --surface-solid: var(--shell-3);
+  --text-on-solid: var(--text);
+  --scrim: rgba(4, 5, 8, .6);
+  --focus-ring: 0 0 0 2px var(--acc), 0 0 18px var(--acc-glow);
   --backdrop:
-    radial-gradient(90% 55% at 50% -10%, rgba(47, 107, 255, .4), transparent 60%),
-    radial-gradient(60% 50% at 100% 100%, rgba(138, 108, 255, .18), transparent 70%),
-    linear-gradient(180deg, #0a0f24 0%, var(--c-bg) 70%);
+    radial-gradient(70% 45% at 50% 100%, color-mix(in srgb, var(--acc) 16%, transparent) 0%, transparent 70%),
+    radial-gradient(1px 1px at 1px 1px, rgba(255, 255, 255, .07) 1px, transparent 0) 0 0 / 22px 22px,
+    linear-gradient(180deg, #0C0E13 0%, #07080B 55%, #0A0B0F 100%);
 }
-body.ca-backdrop { background: var(--backdrop); background-color: var(--c-bg); color: var(--text-primary); }
+body, body.ca-backdrop { background: var(--backdrop); background-color: var(--bg); color: var(--text); font-family: var(--font); }
 
+/* coques graphite à la place du verre */
 .ca-glass {
-  background: rgba(16, 20, 38, .72);
-  border-color: var(--c-stroke);
-  box-shadow: 0 24px 50px -28px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .05);
+  background: linear-gradient(180deg, var(--shell-2), var(--shell));
+  border: 1px solid var(--line-2);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 24px 50px -28px rgba(0, 0, 0, .9);
 }
 
-/* Carte du code et des messages */
-.card { border-radius: 26px; border: 1px solid rgba(160, 190, 255, .28); box-shadow: 0 30px 70px -30px rgba(47, 107, 255, .6); }
-.wordmark { font-weight: 300; letter-spacing: .01em; }
-.wordmark::after { content: ""; }
+/* écran du code et messages : la « cartouche » en lumière */
+.card { border-radius: 22px; box-shadow: 0 0 0 2px var(--acc), 0 0 40px var(--acc-soft), 0 30px 70px -30px rgba(0, 0, 0, .9); }
+.wordmark { font: 400 18px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; }
+h1 { font: 400 34px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
 .box {
-  background: rgba(0, 0, 0, .4); color: #fff;
-  border: 1px solid var(--c-stroke-hi); box-shadow: none;
+  background: #0E1015; color: var(--text); border: 1px solid var(--line-2);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .5); border-radius: 12px;
+  font: 400 30px/1 var(--display);
 }
-.box.cur { box-shadow: 0 0 0 2px var(--c-blue-2), 0 0 22px rgba(91, 140, 255, .55); }
-.msg-icon { background: linear-gradient(160deg, #ff8a82, #e5483f); box-shadow: 0 0 26px rgba(255, 90, 80, .4); }
-.msg-icon.violet { background: linear-gradient(160deg, var(--c-blue-2), var(--c-blue)); box-shadow: 0 0 26px rgba(47, 107, 255, .5); }
-.spinner { border-color: rgba(91, 140, 255, .18); border-top-color: var(--c-cyan); box-shadow: 0 0 16px rgba(56, 214, 255, .35); }
+.box.cur { border-color: var(--acc); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .5), 0 0 0 1px var(--acc), 0 0 18px var(--acc-glow); }
+.msg-icon { background: var(--danger); box-shadow: 0 0 26px color-mix(in srgb, var(--danger) 45%, transparent); border-radius: 16px; }
+.msg-icon.violet { background: var(--acc); box-shadow: 0 0 26px var(--acc-glow); }
+.spinner { border-color: var(--acc-soft); border-top-color: var(--acc); }
+.pin-msg.err { color: #FFB4AE; }
 
-/* Boutons */
-.ca-btn { border-radius: 14px; }
+/* boutons « touches » en relief */
+.ca-btn {
+  border-radius: 14px; font-family: var(--font); font-weight: 800; letter-spacing: .02em;
+  border: 1px solid var(--line-2); color: var(--text);
+  background: linear-gradient(180deg, var(--shell-3), var(--shell-2));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 3px 0 #0A0B0E;
+  transition: transform .18s var(--spring), filter .15s;
+}
+.ca-btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 1px 0 #0A0B0E; }
 .ca-btn--primary {
-  background: linear-gradient(180deg, var(--c-blue-2), var(--c-blue));
-  box-shadow: 0 10px 26px -10px rgba(47, 107, 255, .85), inset 0 1px 0 rgba(255, 255, 255, .3);
+  background: var(--acc); color: var(--acc-ink); border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 3px 0 color-mix(in srgb, var(--acc) 45%, #000), 0 10px 30px var(--acc-soft);
 }
-.ca-ibtn.is-active, .ca-ibtn--glass.is-active, .ca-ibtn--ghost.is-active {
-  background: linear-gradient(180deg, var(--c-blue-2), var(--c-blue)); color: #fff;
-  box-shadow: 0 0 18px rgba(47, 107, 255, .55);
+.ca-btn--ghost { background: transparent; box-shadow: none; border-color: transparent; }
+.ca-btn--danger { background: var(--danger); color: #fff; border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 3px 0 #7A221E; }
+.ca-ibtn { border-radius: 12px; }
+.ca-ibtn--glass { background: var(--shell-2); border: 1px solid var(--line-2); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 2px 0 #0A0B0E; color: var(--text); }
+.ca-ibtn--glass:hover { background: var(--shell-3); color: var(--text); }
+.ca-ibtn.is-active, .ca-ibtn--glass.is-active, .ca-ibtn--ghost.is-active { background: var(--acc); color: var(--acc-ink); box-shadow: 0 0 16px var(--acc-glow); }
+.ca-btn:focus-visible, .ca-ibtn:focus-visible, .tool:focus-visible, .sc:focus-visible, .key:focus-visible {
+  outline: none; transform: scale(1.05); box-shadow: 0 0 0 2px var(--acc), 0 0 20px var(--acc-glow);
 }
-.ca-seg__item.is-active { background: linear-gradient(180deg, var(--c-blue-2), var(--c-blue)); color: #fff; box-shadow: 0 0 14px rgba(47, 107, 255, .5); }
-.ca-tab.is-active { background: linear-gradient(180deg, var(--c-blue-2), var(--c-blue)); color: #fff; }
 
-/* Écran du PC : cadre lumineux */
-.stage { background: #000; box-shadow: 0 0 0 1px var(--c-stroke-hi), 0 20px 50px -20px rgba(47, 107, 255, .45); }
-.live { background: #ffbf5a; }
-.live.on { background: #3ee6b5; box-shadow: 0 0 0 4px rgba(62, 230, 181, .18), 0 0 12px rgba(62, 230, 181, .7); }
-.ripple { border-color: var(--c-blue-2); background: rgba(47, 107, 255, .25); }
-.ripple.right { border-color: var(--c-cyan); background: rgba(56, 214, 255, .22); }
-.pin-msg.err { color: #ff8a82; }
+/* sélecteurs segmentés et onglets */
+.ca-seg { background: rgba(0, 0, 0, .35); border: 1px solid var(--line); border-radius: 12px; }
+.ca-seg__item { font-family: var(--font); font-weight: 800; border-radius: 9px; }
+.ca-seg__item.is-active { background: var(--acc); color: var(--acc-ink); box-shadow: 0 0 12px var(--acc-soft); }
+.ca-tab.is-active { background: var(--shell-3); color: var(--text); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 -2px 0 var(--acc); }
+
+/* barre d'outils et touches du clavier : des touches de console */
+.tool, .sc, .key {
+  background: linear-gradient(180deg, #2C303B, #1B1E25); color: var(--text);
+  border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 2px 0 #0A0B0E;
+  font-family: var(--font); font-weight: 800;
+  transition: transform .15s var(--spring);
+}
+.tool:active, .sc:active, .key:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 #0A0B0E; }
+.tool.on, .key.mod.on { background: var(--acc); color: var(--acc-ink); border-color: transparent; box-shadow: 0 2px 0 color-mix(in srgb, var(--acc) 45%, #000), 0 0 16px var(--acc-soft); }
+.sc.danger { color: var(--danger); }
+.scrim { background: var(--scrim); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.sheet { border-radius: 22px 22px 18px 18px; }
+.caps { font-family: var(--font); font-weight: 800; letter-spacing: .2em; }
+
+/* écran du PC : cadre lumineux */
+.stage { background: #000; box-shadow: 0 0 0 1px var(--line-2), 0 20px 50px -20px var(--acc-soft); }
+.live { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+.live.on { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 18%, transparent), 0 0 10px var(--ok); }
+.bar-title { font-family: var(--font); font-weight: 800; }
+.ripple { border-color: var(--acc); background: var(--acc-soft); }
+.ripple.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 22%, transparent); }
+
+@media (prefers-reduced-motion: reduce) { .ca-btn, .tool, .sc, .key { transition: none; } }

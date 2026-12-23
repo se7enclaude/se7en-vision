@@ -8,19 +8,21 @@
 <link rel="stylesheet" href="/desktop/app.css">
 </head>
 <body class="console">
-  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
-  <div class="boot" id="boot" aria-hidden="true"><span class="boot-mark">se7en<b>VISION</b></span></div>
+  <div class="ambient" aria-hidden="true"></div>
 
   <header class="topbar">
-    <div class="brand"><span class="brand-7">7</span><span class="brand-text">se7en<b>VISION</b></span></div>
+    <div class="brand"><span class="power"></span><b>SE7EN</b><i>VISION</i></div>
     <nav class="tabs" role="tablist" aria-label="Sections">
-      <button class="tab is-active" data-tab="host" role="tab"><span class="tab-ico"><i class="ca-icon icon-monitor"></i></span><span class="tab-label">Mon PC</span></button>
-      <button class="tab" data-tab="connect" role="tab"><span class="tab-ico"><i class="ca-icon icon-cable"></i></span><span class="tab-label">Se connecter</span></button>
-      <button class="tab" data-tab="settings" role="tab"><span class="tab-ico"><i class="ca-icon icon-settings-2"></i></span><span class="tab-label">Réglages</span></button>
+      <span class="key">LB</span>
+      <button class="tab is-active" data-tab="host" role="tab"><i class="ca-icon icon-monitor"></i>Mon PC</button>
+      <button class="tab" data-tab="connect" role="tab"><i class="ca-icon icon-cable"></i>Se connecter</button>
+      <button class="tab" data-tab="settings" role="tab"><i class="ca-icon icon-settings-2"></i>Réglages</button>
+      <span class="key">RB</span>
     </nav>
     <div class="top-right">
       <span id="badge" class="ca-badge ca-badge--well"><span class="ca-badge__dot"></span><span id="badgeText">Démarrage</span></span>
-      <span class="clock mono" id="clock">--:--</span>
+      <span class="sep"></span>
+      <div class="time"><span class="clock" id="clock">--:--</span><span class="date" id="date"></span></div>
     </div>
   </header>
 
@@ -163,9 +165,10 @@
   </main>
 
   <footer class="foot">
-    <span class="keys"><kbd>Ctrl</kbd><kbd>Tab</kbd> Changer de section</span>
-    <span class="keys"><kbd>Ctrl</kbd><kbd>C</kbd> Copier le lien</span>
-    <span class="keys"><kbd>Entrée</kbd> Valider</span>
+    <span class="keys"><span class="key round">A</span> Valider</span>
+    <span class="keys"><span class="key round">B</span> Retour</span>
+    <span class="keys"><span class="key">LB</span><span class="key">RB</span> Changer de section</span>
+    <span class="keys"><span class="key">Ctrl</span><span class="key">C</span> Copier le lien</span>
     <span class="spacer"></span>
     <span class="foot-note">Ferme se7en Vision pour tout couper : le lien cesse aussitôt de fonctionner.</span>
   </footer>

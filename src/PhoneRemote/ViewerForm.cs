@@ -33,7 +33,7 @@ public sealed class ViewerForm : Form
         ClientSize = new Size(1280, 800);
         MinimumSize = new Size(640, 420);
         StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(0x12, 0x11, 0x16);
+        BackColor = Color.FromArgb(0x07, 0x08, 0x0B);
         _web.DefaultBackgroundColor = BackColor;
         Controls.Add(_web);
     }

@@ -37,7 +37,7 @@ public sealed class MainForm : Form
         ClientSize = new Size(980, 660);
         MinimumSize = new Size(760, 580);
         StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(0x05, 0x06, 0x0D); // console interface: dark from the first frame
+        BackColor = Color.FromArgb(0x07, 0x08, 0x0B); // console interface: dark from the first frame
         _web.DefaultBackgroundColor = BackColor;
         Controls.Add(_web);
 

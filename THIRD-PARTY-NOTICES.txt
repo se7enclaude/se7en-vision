@@ -43,6 +43,10 @@ Geist et Geist Mono — Vercel
   Licence : SIL Open Font License 1.1 — https://github.com/vercel/geist-font
   Texte de la licence : src/PhoneRemote/wwwroot/ds/fonts/Geist-LICENSE.txt
 
+Anton — The Anton Project Authors ; Manrope — The Manrope Project Authors (polices de la DA console Seventh OS)
+  Licence : SIL Open Font License 1.1 — https://openfontlicense.org
+  Mention : src/PhoneRemote/wwwroot/ds/fonts/Anton-Manrope-LICENSE.txt
+
 Lucide (police d'icônes) — Lucide Contributors, d'après Feather (Cole Bemis)
   Licence : ISC — https://lucide.dev
   Texte de la licence : src/PhoneRemote/wwwroot/ds/fonts/lucide-LICENSE.txt

@@ -5,10 +5,12 @@
 
   // Interface « console » : toujours sombre.
   document.documentElement.dataset.theme = 'dark';
-  setTimeout(() => $('boot') && $('boot').remove(), 1400);
-
-  // Horloge, comme sur l'écran d'accueil d'une console
-  const tickClock = () => { $('clock').textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+  // Horloge et date, comme la barre système de Seventh OS
+  const tickClock = () => {
+    const d = new Date();
+    $('clock').textContent = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    $('date').textContent = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+  };
   tickClock();
   setInterval(tickClock, 10_000);
 
@@ -45,8 +47,43 @@
     showTab(next);
     document.querySelector(`[data-tab="${next}"]`).focus({ preventScroll: true });
   }
-  // Raccourcis : Ctrl+Tab / Ctrl+Maj+Tab (comme L1/R1), flèches sur les onglets, Ctrl+C pour copier le lien.
+  // Navigation console : les flèches passent d'un élément à l'autre dans l'écran affiché (le plus proche
+  // dans la direction choisie), Entrée valide, Échap revient en arrière.
+  const activePanel = () => $({ host: 'tabHost', connect: 'tabConnect', settings: 'tabSettings' }[currentTab()]);
+  const focusables = () => [...activePanel().querySelectorAll('button, input, select, [tabindex]:not([tabindex="-1"])')]
+    .filter((el) => !el.disabled && el.offsetParent !== null && !(el.type === 'file'));
+  function moveFocus(dx, dy) {
+    const list = focusables();
+    if (!list.length) return;
+    const cur = document.activeElement;
+    if (!list.includes(cur)) { list[0].focus(); return; }
+    const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let best = null, bestScore = Infinity;
+    for (const el of list) {
+      if (el === cur) continue;
+      const b = el.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2;
+      const along = dx ? (bx - ax) * dx : (by - ay) * dy;
+      if (along <= 4) continue;
+      const across = dx ? Math.abs(by - ay) : Math.abs(bx - ax);
+      const score = along + across * 2.5;
+      if (score < bestScore) { bestScore = score; best = el; }
+    }
+    if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); }
+  }
+  function goBack() {
+    if (editing) return setEditing(false);
+    const el = document.activeElement;
+    if (el && el !== document.body) el.blur();
+  }
+
+  // Raccourcis : Ctrl+Tab / Ctrl+Maj+Tab (comme LB/RB), flèches, Échap, Ctrl+C pour copier le lien.
   document.addEventListener('keydown', (e) => {
+    const typingNow = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'checkbox';
+    const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (!e.ctrlKey && !e.altKey && arrows[e.key] && !(e.target.closest && e.target.closest('.tabs')) && !typingNow) {
+      e.preventDefault(); moveFocus(...arrows[e.key]); return;
+    }
+    if (e.key === 'Escape' && !typingNow) { goBack(); return; }
     if (e.ctrlKey && e.key === 'Tab') { e.preventDefault(); stepTab(e.shiftKey ? -1 : 1); return; }
     if (e.target.closest && e.target.closest('.tabs') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
       e.preventDefault(); stepTab(e.key === 'ArrowRight' ? 1 : -1); return;
@@ -323,6 +360,43 @@
     if (s.phone && !lastPhone) toast(`${s.phoneName || 'Téléphone'} connecté`, 'smartphone');
     lastPhone = s.phone;
   }
+
+  // Manette (API Gamepad, mapping standard) : croix ou stick = se déplacer, A = valider, B = retour,
+  // LB / RB = section précédente / suivante. Répétition quand on reste appuyé, comme dans Seventh OS.
+  const pad = { prev: {}, next: {}, seen: new Set() };
+  const PAD_BTN = { 0: 'A', 1: 'B', 4: 'LB', 5: 'RB', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+  function press(name) {
+    if (name === 'LB' || name === 'RB') return stepTab(name === 'RB' ? 1 : -1);
+    if (name === 'A') { const el = document.activeElement; if (el && el !== document.body) el.click(); else moveFocus(0, 1); return; }
+    if (name === 'B') return goBack();
+    moveFocus(name === 'left' ? -1 : name === 'right' ? 1 : 0, name === 'up' ? -1 : name === 'down' ? 1 : 0);
+  }
+  function pollPad() {
+    const gps = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    const now = performance.now(), cur = {};
+    for (const g of gps) {
+      if (g.mapping !== 'standard') continue;
+      const fresh = !pad.seen.has(g.index);
+      pad.seen.add(g.index);
+      for (const [i, name] of Object.entries(PAD_BTN)) if (g.buttons[i] && g.buttons[i].pressed) cur[name] = true;
+      const x = g.axes[0] || 0, y = g.axes[1] || 0;
+      if (x < -0.6) cur.left = true; if (x > 0.6) cur.right = true;
+      if (y < -0.6) cur.up = true; if (y > 0.6) cur.down = true;
+      if (fresh) Object.assign(pad.prev, cur);
+    }
+    for (const name of Object.keys(cur)) {
+      const dir = /^(left|right|up|down)$/.test(name);
+      if (!pad.prev[name]) { press(name); pad.next[name] = now + 380; }
+      else if (dir && now >= pad.next[name]) { press(name); pad.next[name] = now + 130; }
+    }
+    pad.prev = cur;
+    if (gps.length) requestAnimationFrame(pollPad); else padLoop = false;
+  }
+  let padLoop = false;
+  window.addEventListener('gamepadconnected', () => {
+    if (!padLoop) { padLoop = true; requestAnimationFrame(pollPad); }
+    toast('Manette connectée : croix pour choisir, A pour valider, LB / RB pour changer de section', 'gamepad-2');
+  });
 
   if (host) {
     host.addEventListener('message', (e) => {
