@@ -161,7 +161,7 @@ public sealed partial class CloudflareTunnel : IDisposable
         _metricsPort = k.MetricsPort;
         _processStartUtc = new DateTime(k.StartTicks, DateTimeKind.Utc);
         p.EnableRaisingEvents = true;
-        p.Exited += (_, _) => OnExited(generation);
+        p.Exited += (_, _) => Task.Run(() => OnExited(generation));
         Reused = true;
         Log.Write("Tunnel gardé : réutilisé, même adresse");
         BeginPublishing(generation, k.Url);
@@ -220,7 +220,7 @@ public sealed partial class CloudflareTunnel : IDisposable
         try
         {
             var p = new Process { StartInfo = psi, EnableRaisingEvents = true };
-            p.Exited += (_, _) => OnExited(generation);
+            p.Exited += (_, _) => Task.Run(() => OnExited(generation));
             p.Start();
             _process = p;
             _processStartUtc = p.StartTime.ToUniversalTime();
@@ -353,6 +353,8 @@ public sealed partial class CloudflareTunnel : IDisposable
         catch (Exception ex) { Log.Error("Tunnel (vérification)", ex); }
     }
 
+    /// <summary>Always called on another thread than Process.Exited: .NET raises that event while holding a lock
+    /// on the Process, which Stop() needs (Dispose) while it holds _gate. Waiting for _gate there would deadlock.</summary>
     private void OnExited(int generation)
     {
         lock (_gate)

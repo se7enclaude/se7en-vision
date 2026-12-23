@@ -384,7 +384,11 @@
       if (y < -0.6) cur.up = true; if (y > 0.6) cur.down = true;
       if (fresh) Object.assign(pad.prev, cur);
     }
-    for (const name of Object.keys(cur)) {
+    // Fenêtre pas au premier plan : la manette sert à autre chose (un jeu). On ne fait rien, et ce qui est
+    // encore enfoncé au retour est ignoré jusqu'à ce que ce soit relâché.
+    const inFront = document.visibilityState === 'visible' && document.hasFocus();
+    if (!inFront) for (const name of Object.keys(cur)) pad.next[name] = Infinity;
+    else for (const name of Object.keys(cur)) {
       const dir = /^(left|right|up|down)$/.test(name);
       if (!pad.prev[name]) { press(name); pad.next[name] = now + 380; }
       else if (dir && now >= pad.next[name]) { press(name); pad.next[name] = now + 130; }

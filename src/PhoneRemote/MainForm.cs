@@ -70,6 +70,14 @@ public sealed class MainForm : Form
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
+    /// <summary>Back in front: the page gets the focus again, so the keyboard and the gamepad work without a
+    /// click first (the page ignores the gamepad while it doesn't have the focus).</summary>
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (_web.CoreWebView2 != null) BeginInvoke(() => { if (ActiveForm == this) _web.Focus(); });
+    }
+
     /// <summary>Another launch of the app asked for this window: restore it and put it in front.</summary>
     public new void BringToFront()
     {
@@ -319,13 +327,13 @@ public sealed class MainForm : Form
                 rtc = _host.Settings.Rtc, rtcAllInterfaces = _host.Settings.RtcAllInterfaces, allowHevcRtc = _host.Settings.AllowHevcRtc,
                 overlayVisible = _host.Settings.OverlayVisible, probeAll = _host.Settings.ProbeAll, keepTunnel = _host.Settings.KeepTunnel,
             },
-            encoders = _host.Probe.Results.Select(r => new { r.Id, label = Media.EncoderCatalog.Find(r.Id)?.Label ?? r.Id, r.Ok, fps = Math.Round(r.Fps), r.Error, r.Codec }),
+            encoders = _host.Probe.Results.Select(r => new { id = r.Id, label = Media.EncoderCatalog.Find(r.Id)?.Label ?? r.Id, ok = r.Ok, fps = Math.Round(r.Fps), error = r.Error, codec = r.Codec }),
             probing = !_host.Probe.Done,
             viewer = _server.Current is { } c ? new { transport = c.Transport, rtt = Math.Round(c.ViewerStats.Rtt), fps = Math.Round(c.VideoStats.Fps), kbps = c.VideoStats.Kbps, enc = c.VideoStats.Encoder } : null,
-            files = _host.RecentFiles.Select(f => new { f.Dir, f.Name, f.Size, at = f.At.ToString("o") }),
+            files = _host.RecentFiles.Select(f => new { dir = f.Dir, name = f.Name, size = f.Size, at = f.At.ToString("o") }),
             downloadsDir = _host.Settings.ResolvedDownloadsDir,
             transport = _server.Current?.Transport,
-            recent = _host.Settings.Recent.Select(r => new { r.Url, r.Name, at = r.At.ToString("o"), host = new Uri(r.Url).Host, open = _viewers.Any(v => v.Link == r.Url && !v.IsDisposed) }),
+            recent = _host.Settings.Recent.Select(r => new { url = r.Url, name = r.Name, at = r.At.ToString("o"), host = new Uri(r.Url).Host, open = _viewers.Any(v => v.Link == r.Url && !v.IsDisposed) }),
         };
         _web.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(state));
     }

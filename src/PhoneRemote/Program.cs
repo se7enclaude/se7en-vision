@@ -111,6 +111,9 @@ internal static class Program
         watcher.Start();
         Application.Run(form);
 
+        // Never leave a windowless process behind: it would keep the single-instance lock and block the next launch.
+        new Thread(() => { Thread.Sleep(10_000); Log.Write("Fermeture trop longue : arrêt forcé"); Environment.Exit(0); })
+        { IsBackground = true, Name = "exit guard" }.Start();
         tunnel.Dispose();
         server.DisposeAsync().AsTask().GetAwaiter().GetResult();
         Log.Write("Fermeture");
